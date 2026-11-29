@@ -89,6 +89,44 @@
             android:layout_marginTop="24dp"
             android:text="登录" />
 
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnDemoAccount"
+            style="@style/Widget.Sixth.Button.Outlined"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/button_secondary_height"
+            android:layout_marginTop="12dp"
+            android:text="填充演示账号 13800000001 / 123456" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/tvRegister"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:padding="8dp"
+                android:text="注册账号"
+                android:textColor="@color/primary"
+                android:textSize="14sp" />
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
+
+            <TextView
+                android:id="@+id/tvForgotPassword"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:padding="8dp"
+                android:text="忘记密码"
+                android:textColor="@color/primary"
+                android:textSize="14sp" />
+        </LinearLayout>
+
     </LinearLayout>
 
 </ScrollView>

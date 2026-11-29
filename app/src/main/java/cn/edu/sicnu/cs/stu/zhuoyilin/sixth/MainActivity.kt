@@ -53,7 +53,10 @@ class MainActivity : AppCompatActivity() {
             .setTitle("退出登录")
             .setMessage("确定要退出当前账号吗？")
             .setNegativeButton("取消", null)
-            .setPositiveButton("退出") { _, _ -> AuthManager.logout() }
+            .setPositiveButton("退出") { _, _ ->
+                com.edu.sicnu.cs.stu.niuwenya.studentc.user.UserSession.logout(this)
+                AuthManager.logout()
+            }
             .show()
     }
 }

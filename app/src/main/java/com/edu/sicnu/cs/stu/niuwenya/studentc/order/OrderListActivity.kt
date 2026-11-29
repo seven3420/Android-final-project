@@ -9,6 +9,7 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.LinearLayoutManager
+import cn.edu.sicnu.cs.stu.zhuoyilin.sixth.R
 import cn.edu.sicnu.cs.stu.zhuoyilin.sixth.databinding.ActivityOrderListBinding
 import com.edu.sicnu.cs.stu.niuwenya.studentc.order.api.RetrofitClient
 import com.edu.sicnu.cs.stu.niuwenya.studentc.order.api.cancelOrder
@@ -56,6 +57,8 @@ class OrderListActivity : AppCompatActivity() {
         binding.rvOrders.adapter = adapter
         binding.tvBack.setOnClickListener { finish() }
         binding.btnHome.setOnClickListener { goHome() }
+        binding.swipeRefresh.setColorSchemeResources(R.color.primary)
+        binding.swipeRefresh.setOnRefreshListener { loadOrders() }
 
         setupTabs()
     }
@@ -118,6 +121,7 @@ class OrderListActivity : AppCompatActivity() {
                 toast("网络异常，请先确认服务端地址")
             } finally {
                 binding.progress.isVisible = false
+                binding.swipeRefresh.isRefreshing = false
             }
         }
     }

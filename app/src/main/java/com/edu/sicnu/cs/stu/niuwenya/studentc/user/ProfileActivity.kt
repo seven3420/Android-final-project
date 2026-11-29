@@ -5,6 +5,7 @@ import android.os.Bundle
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import cn.edu.sicnu.cs.stu.zhuoyilin.sixth.common.auth.AuthManager
 import cn.edu.sicnu.cs.stu.zhuoyilin.sixth.databinding.ActivityProfileBinding
 import com.edu.sicnu.cs.stu.niuwenya.studentc.order.OrderListActivity
 import com.edu.sicnu.cs.stu.niuwenya.studentc.order.api.RetrofitClient
@@ -32,9 +33,30 @@ class ProfileActivity : AppCompatActivity() {
         binding.rowOrders.setOnClickListener {
             startActivity(Intent(this, OrderListActivity::class.java))
         }
-        binding.rowSettings.setOnClickListener { toast("设置功能开发中") }
-        binding.rowHelp.setOnClickListener { toast("帮助与反馈功能开发中") }
-        binding.rowAbout.setOnClickListener { toast("电影票订购 App · 课程设计") }
+        binding.rowSettings.setOnClickListener {
+            startActivity(
+                Intent(
+                    this,
+                    cn.edu.sicnu.cs.stu.zhuoyilin.sixth.ui.profile.SettingsActivity::class.java
+                )
+            )
+        }
+        binding.rowHelp.setOnClickListener {
+            startActivity(
+                Intent(
+                    this,
+                    cn.edu.sicnu.cs.stu.zhuoyilin.sixth.ui.profile.HelpActivity::class.java
+                )
+            )
+        }
+        binding.rowAbout.setOnClickListener {
+            startActivity(
+                Intent(
+                    this,
+                    cn.edu.sicnu.cs.stu.zhuoyilin.sixth.ui.profile.AboutActivity::class.java
+                )
+            )
+        }
         binding.btnLogout.setOnClickListener { confirmLogout() }
 
         bindUser()
@@ -85,10 +107,7 @@ class ProfileActivity : AppCompatActivity() {
 
     private fun logout() {
         UserSession.logout(this)
-        startActivity(
-            Intent(this, LoginActivity::class.java)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
-        )
+        AuthManager.logout()
         finish()
     }
 

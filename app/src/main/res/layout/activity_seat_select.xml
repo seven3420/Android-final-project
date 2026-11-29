@@ -94,61 +94,67 @@
 
     </LinearLayout>
 
-    <TextView
-        android:layout_width="220dp"
-        android:layout_height="32dp"
-        android:layout_gravity="center_horizontal"
-        android:layout_marginBottom="12dp"
-        android:background="@drawable/bg_screen_bar"
-        android:gravity="center"
-        android:letterSpacing="0.25"
-        android:text="大  屏"
-        android:textColor="@color/primary"
-        android:textSize="13sp"
-        android:textStyle="bold" />
-
-    <com.google.android.material.card.MaterialCardView
-        style="@style/Widget.Sixth.Card"
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_marginStart="16dp"
-        android:layout_marginEnd="16dp"
-        android:layout_marginBottom="16dp"
         android:layout_weight="1"
-        app:cardElevation="0dp"
-        app:strokeColor="@color/divider"
-        app:strokeWidth="1dp">
+        android:gravity="center_vertical"
+        android:orientation="vertical">
 
-        <cn.edu.sicnu.cs.stu.zhuoyilin.sixth.ui.seat.SeatMapView
-            android:id="@+id/seatMapView"
+        <TextView
+            android:layout_width="220dp"
+            android:layout_height="32dp"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginBottom="12dp"
+            android:background="@drawable/bg_screen_bar"
+            android:gravity="center"
+            android:letterSpacing="0.25"
+            android:text="大  屏"
+            android:textColor="@color/primary"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+
+        <com.google.android.material.card.MaterialCardView
+            style="@style/Widget.Sixth.Card"
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:paddingStart="12dp"
-            android:paddingTop="8dp"
-            android:paddingEnd="12dp"
-            android:paddingBottom="12dp" />
-
-        <com.google.android.material.progressindicator.CircularProgressIndicator
-            android:id="@+id/progress"
-            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:indeterminate="true"
-            android:visibility="gone" />
+            android:layout_marginStart="12dp"
+            android:layout_marginEnd="12dp"
+            app:cardElevation="0dp"
+            app:strokeColor="@color/divider"
+            app:strokeWidth="1dp">
 
-        <cn.edu.sicnu.cs.stu.zhuoyilin.sixth.common.view.EmptyView
-            android:id="@+id/emptyView"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:visibility="gone" />
+            <cn.edu.sicnu.cs.stu.zhuoyilin.sixth.ui.seat.SeatMapView
+                android:id="@+id/seatMapView"
+                android:layout_width="match_parent"
+                android:layout_height="360dp"
+                android:paddingStart="10dp"
+                android:paddingTop="6dp"
+                android:paddingEnd="10dp"
+                android:paddingBottom="10dp" />
 
-        <cn.edu.sicnu.cs.stu.zhuoyilin.sixth.common.view.NetworkErrorView
-            android:id="@+id/errorView"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:visibility="gone" />
+            <com.google.android.material.progressindicator.CircularProgressIndicator
+                android:id="@+id/progress"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:indeterminate="true"
+                android:visibility="gone" />
 
-    </com.google.android.material.card.MaterialCardView>
+            <cn.edu.sicnu.cs.stu.zhuoyilin.sixth.common.view.EmptyView
+                android:id="@+id/emptyView"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:visibility="gone" />
+
+            <cn.edu.sicnu.cs.stu.zhuoyilin.sixth.common.view.NetworkErrorView
+                android:id="@+id/errorView"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:visibility="gone" />
+
+        </com.google.android.material.card.MaterialCardView>
+    </LinearLayout>
 
     <View
         android:layout_width="match_parent"

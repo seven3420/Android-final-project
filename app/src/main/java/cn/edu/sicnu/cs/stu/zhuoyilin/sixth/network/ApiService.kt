@@ -5,6 +5,8 @@ import cn.edu.sicnu.cs.stu.zhuoyilin.sixth.network.model.LoginRequest
 import cn.edu.sicnu.cs.stu.zhuoyilin.sixth.network.model.LoginResult
 import cn.edu.sicnu.cs.stu.zhuoyilin.sixth.network.model.Movie
 import cn.edu.sicnu.cs.stu.zhuoyilin.sixth.network.model.MoviePage
+import cn.edu.sicnu.cs.stu.zhuoyilin.sixth.network.model.RegisterRequest
+import cn.edu.sicnu.cs.stu.zhuoyilin.sixth.network.model.ResetPasswordRequest
 import cn.edu.sicnu.cs.stu.zhuoyilin.sixth.network.model.Schedule
 import cn.edu.sicnu.cs.stu.zhuoyilin.sixth.network.model.SeatMap
 import cn.edu.sicnu.cs.stu.zhuoyilin.sixth.network.model.UserInfo
@@ -18,6 +20,12 @@ import retrofit2.http.Query
 interface ApiService {
     @POST("login")
     suspend fun login(@Body body: LoginRequest): Response<ApiResponse<LoginResult>>
+
+    @POST("register")
+    suspend fun register(@Body body: RegisterRequest): Response<ApiResponse<Any>>
+
+    @POST("resetPassword")
+    suspend fun resetPassword(@Body body: ResetPasswordRequest): Response<ApiResponse<Any>>
 
     @GET("getUserInfo")
     suspend fun getUserInfo(): Response<ApiResponse<UserInfo>>

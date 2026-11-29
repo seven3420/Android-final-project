@@ -32,6 +32,16 @@
             android:windowSoftInputMode="adjustResize" />
 
         <activity
+            android:name=".ui.login.RegisterActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
+            android:name=".ui.login.ResetPasswordActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
             android:name=".ui.movie.MovieDetailActivity"
             android:exported="false" />
 
@@ -65,9 +75,16 @@
             android:exported="false" />
 
         <activity
-            android:name="com.edu.sicnu.cs.stu.niuwenya.studentc.user.LoginActivity"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize" />
+            android:name=".ui.profile.SettingsActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ui.profile.HelpActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ui.profile.AboutActivity"
+            android:exported="false" />
 
         <receiver
             android:name="com.edu.sicnu.cs.stu.niuwenya.studentc.order.reminder.ShowReminderReceiver"
