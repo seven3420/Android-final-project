@@ -18,6 +18,7 @@ import sys
 from datetime import datetime, timedelta
 from pathlib import Path
 from database import DB_PATH, init_db
+from utils import hash_password
 
 DATA_FILE = Path(__file__).resolve().parent / "data" / "movies.json"
 
@@ -55,7 +56,7 @@ def seed():
     now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     cur.execute(
         "INSERT INTO user (phone, password, nickname, create_time) VALUES (?, ?, ?, ?)",
-        ("13800000001", "123456", "小明", now),
+        ("13800000001", hash_password("123456"), "小明", now),
     )
 
     # ===== 2. 影片（来自 data/movies.json 或内置演示数据）=====
@@ -76,27 +77,43 @@ def seed():
         "INSERT INTO cinema (name, address, rating, phone) VALUES (?, ?, ?, ?)", cinemas,
     )
 
-    # ===== 4. 影厅（每家 2 个厅，10 排 14 列）=====
+    # ===== 4. 影厅（不同影院厅数、座位布局各不相同）=====
+    HALL_LAYOUTS = {
+        # 影院1：5 个厅，含小厅和巨幕厅
+        1: [("1号厅", 10, 14), ("2号厅", 10, 14), ("3号厅", 8, 12),
+            ("4号厅", 6, 10), ("5号厅", 12, 14)],
+        # 影院2：4 个厅
+        2: [("1号厅", 8, 12), ("2号厅", 10, 14),
+            ("3号厅", 6, 10), ("4号厅", 12, 14)],
+        # 影院3：5 个厅，布局与影院1 不同
+        3: [("1号厅", 10, 14), ("2号厅", 12, 14), ("3号厅", 8, 12),
+            ("4号厅", 6, 10), ("5号厅", 10, 14)],
+    }
     halls = []
-    for cid in range(1, 4):          # 3 家影院
-        for i in range(1, 3):        # 每家 2 个厅
-            halls.append((cid, f"{i}号厅", 10, 14))
+    for cid, layouts in HALL_LAYOUTS.items():
+        for name, row_n, col_n in layouts:
+            halls.append((cid, name, row_n, col_n))
     cur.executemany(
         "INSERT INTO hall (cinema_id, name, row_count, col_count) VALUES (?, ?, ?, ?)", halls,
     )
 
-    # ===== 5. 场次（当天起 7 天，每厅每天 4 场）=====
+    # ===== 5. 场次（当天起 7 天，每厅从 10:00 起按片长连续排映）=====
     schedules = []
-    showtimes = ["10:30", "14:00", "19:30", "21:40"]
     price_map = {"now": 42.0, "soon": 38.0}
+    OPEN, CLOSE, GAP = 10 * 60, 23 * 60, 15      # 开门/末场/散场间隔（分钟）
 
-    # 3 家影院 × 2 个厅 = 6 个 hall
-    # 按影厅轮转排片，保证每部影片每天都能排到场次
-    cur.execute("SELECT id, status FROM movie ORDER BY id")
+    cur.execute("SELECT id, status, duration FROM movie ORDER BY id")
     rows = cur.fetchall()
     movie_ids_now = [r[0] for r in rows if r[1] == "now"]
     movie_ids_soon = [r[0] for r in rows if r[1] == "soon"]
     status_of = {r[0]: r[1] for r in rows}
+    duration_of = {r[0]: r[2] for r in rows}
+
+    # 影厅按影院分组，便于按厅轮转排片
+    cur.execute("SELECT id, cinema_id FROM hall ORDER BY id")
+    hall_ids = {}
+    for r in cur.fetchall():
+        hall_ids.setdefault(r[1], []).append(r[0])
 
     today = datetime.now()
     for day_offset in range(7):
@@ -106,18 +123,43 @@ def seed():
         pool = (movie_ids_now + movie_ids_soon) if day_offset >= 3 else list(movie_ids_now)
         if not pool:
             continue
-        for hid in range(1, 7):                      # 6 个影厅
-            cinema_id = (hid - 1) // 2 + 1
-            # 按「影厅号 + 天数×2」轮转，保证每家影院每天都能轮到不同影片
-            start = (hid - 1) + day_offset * 2
-            picks = [pool[(start + k) % len(pool)] for k in range(min(2, len(pool)))]
-            # 每个影厅每天排 2 部影片 × 2 场
-            for j, mid in enumerate(picks):
-                for slot in range(2):               # 每部排 2 个时段
-                    tm = showtimes[(j * 2 + slot + hid) % 4]
-                    price = price_map[status_of[mid]]
-                    schedules.append((mid, cinema_id, hid,
-                                      f"{date_str} {tm}:00", price, "国语 2D"))
+        # 今天只排当前时间之后的场次（至少留 30 分钟购票时间），避免生成已过去的场次
+        day_open = OPEN
+        if day_offset == 0:
+            now_min = today.hour * 60 + today.minute + 30
+            day_open = max(OPEN, now_min)
+            if day_open >= CLOSE:
+                continue
+        # 每部影片每天在每家影院排 2 场（相邻两个厅），前一半影片再加 1 场（第三个厅）
+        hall_seq = 0
+        for cid in sorted(hall_ids):
+            hids = hall_ids[cid]
+            n = len(hids)
+            per_hall = [[] for _ in range(n)]
+            for k, mid in enumerate(pool):
+                per_hall[k % n].append(mid)          # 每部影片至少 1 场
+                if day_offset != 0:
+                    per_hall[(k + 1) % n].append(mid)   # 当天起第 2 场换厅
+            if day_offset != 0:
+                for k, mid in enumerate(pool[:len(pool) // 2]):
+                    per_hall[(k + 2) % n].append(mid)   # 前一半影片加第 3 场
+
+            for hidx, hid in enumerate(hids):
+                # 各厅错开 7 分钟开场，跨影院的场次时间也不会相同
+                start_min = day_open + hall_seq * 7
+                hall_seq += 1
+                # 长片优先排早场，避免超长影片被闭店时间截断
+                for mid in sorted(per_hall[hidx], key=lambda m: -duration_of.get(m, 120)):
+                    dur = duration_of.get(mid, 120)
+                    if start_min + dur > CLOSE + 90:        # 排到次日 00:30 为止
+                        break
+                    hh, mm = divmod(start_min, 60)
+                    schedules.append((
+                        mid, cid, hid,
+                        f"{date_str} {hh:02d}:{mm:02d}:00",
+                        price_map[status_of[mid]], "国语 2D",
+                    ))
+                    start_min += dur + GAP
     cur.executemany(
         """INSERT INTO schedule (movie_id, cinema_id, hall_id, start_time, price, lang_version)
            VALUES (?, ?, ?, ?, ?, ?)""", schedules,
@@ -142,10 +184,9 @@ def seed():
 
     conn.commit()
     conn.close()
-    print(f"✅ 演示数据已注入：1 用户 / {len(movies)} 影片 / 3 影院 / 6 影厅 / {len(schedules)} 场次 / 卖品")
+    print(f"✅ 演示数据已注入：1 用户 / {len(movies)} 影片 / 3 影院 / {len(halls)} 影厅 / {len(schedules)} 场次 / 卖品")
     print("   账号：13800000001  密码：123456")
 
 
 if __name__ == "__main__":
-    seed()
     seed()

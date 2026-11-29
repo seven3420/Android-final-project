@@ -13,7 +13,7 @@ import secrets
 from fastapi import APIRouter, Header, HTTPException
 from pydantic import BaseModel
 from database import cursor
-from utils import ok, fail
+from utils import ok, fail, hash_password, verify_password
 
 router = APIRouter()
 
@@ -24,6 +24,21 @@ TOKEN_STORE: dict[str, int] = {}  # token -> user_id
 class LoginBody(BaseModel):
     phone: str
     password: str
+
+
+class RegisterBody(BaseModel):
+    phone: str
+    password: str
+
+
+class ResetPasswordBody(BaseModel):
+    phone: str
+    password: str
+
+
+def _check_phone(phone: str) -> bool:
+    """手机号必须 11 位纯数字"""
+    return len(phone) == 11 and phone.isdigit()
 
 
 def require_user(token: str | None) -> int:
@@ -42,12 +57,18 @@ def require_user(token: str | None) -> int:
 def login(body: LoginBody):
     with cursor() as cur:
         cur.execute(
-            "SELECT id, nickname, avatar FROM user WHERE phone=? AND password=?",
-            (body.phone, body.password),
+            "SELECT id, nickname, avatar, password FROM user WHERE phone=?",
+            (body.phone,),
         )
         row = cur.fetchone()
-    if not row:
-        return fail(1001, "账号或密码错误")
+        if not row or not verify_password(body.password, row["password"]):
+            return fail(1001, "账号或密码错误")
+        # 兼容历史明文数据：登录成功后自动升级为哈希存储
+        if not row["password"].startswith("pbkdf2_sha256$"):
+            cur.execute(
+                "UPDATE user SET password=? WHERE id=?",
+                (hash_password(body.password), row["id"]),
+            )
 
     token = secrets.token_hex(16)
     TOKEN_STORE[token] = row["id"]
@@ -59,6 +80,48 @@ def login(body: LoginBody):
             "avatar": row["avatar"],
         },
     })
+
+
+# ---------- 1.1 注册 ----------
+@router.post("/api/register")
+def register(body: RegisterBody):
+    phone = body.phone.strip()
+    if not _check_phone(phone):
+        return fail(1002, "手机号格式不正确")
+    if len(body.password) < 6:
+        return fail(1004, "密码至少 6 位")
+
+    with cursor() as cur:
+        cur.execute("SELECT id FROM user WHERE phone=?", (phone,))
+        if cur.fetchone():
+            return fail(1003, "该手机号已注册")
+        cur.execute(
+            "INSERT INTO user (phone, password, nickname, avatar, create_time) "
+            "VALUES (?, ?, ?, NULL, datetime('now', 'localtime'))",
+            (phone, hash_password(body.password), f"影迷{phone[-4:]}"),
+        )
+    return ok()
+
+
+# ---------- 1.2 重置密码 ----------
+@router.post("/api/resetPassword")
+def reset_password(body: ResetPasswordBody):
+    phone = body.phone.strip()
+    if not _check_phone(phone):
+        return fail(1002, "手机号格式不正确")
+    if len(body.password) < 6:
+        return fail(1004, "密码至少 6 位")
+
+    with cursor() as cur:
+        cur.execute("SELECT id FROM user WHERE phone=?", (phone,))
+        row = cur.fetchone()
+        if not row:
+            return fail(1005, "账号不存在")
+        cur.execute(
+            "UPDATE user SET password=? WHERE id=?",
+            (hash_password(body.password), row["id"]),
+        )
+    return ok()
 
 
 # ---------- 2. 获取用户信息 ----------

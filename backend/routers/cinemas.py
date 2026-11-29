@@ -62,6 +62,7 @@ def get_schedule_list(
     date: str = Query(...),
 ):
     with cursor() as cur:
+        now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
         cur.execute(
             """SELECT s.id, s.start_time, s.price, s.lang_version,
                       h.name AS hall_name,
@@ -69,13 +70,13 @@ def get_schedule_list(
                FROM schedule s
                JOIN hall h ON h.id = s.hall_id
                WHERE s.cinema_id=? AND s.movie_id=? AND DATE(s.start_time)=DATE(?)
+                 AND s.start_time >= ?
                ORDER BY s.start_time ASC""",
-            (cinemaId, movieId, date),
+            (cinemaId, movieId, date, now_str),
         )
         schedules = cur.fetchall()
 
         result = []
-        now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
         for s in schedules:
             # 已售出座位数 + 有效锁定座位数
             cur.execute(
