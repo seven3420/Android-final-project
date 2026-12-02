@@ -6,8 +6,6 @@ import androidx.activity.viewModels
 import androidx.core.view.isVisible
 import cn.edu.sicnu.cs.stu.zhuoyilin.sixth.base.BaseActivity
 import cn.edu.sicnu.cs.stu.zhuoyilin.sixth.databinding.ActivitySeatSelectBinding
-import cn.edu.sicnu.cs.stu.zhuoyilin.sixth.ui.order.OrderConfirmActivity
-import cn.edu.sicnu.cs.stu.zhuoyilin.sixth.ui.order.OrderConfirmContract
 import cn.edu.sicnu.cs.stu.zhuoyilin.sixth.util.ToastUtil
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import java.util.Locale

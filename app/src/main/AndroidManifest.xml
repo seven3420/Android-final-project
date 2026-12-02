@@ -53,10 +53,6 @@
             android:name=".ui.seat.SeatSelectActivity"
             android:exported="false" />
 
-        <activity
-            android:name=".ui.order.OrderConfirmActivity"
-            android:exported="false" />
-
         <!-- 以下为 C 的订单、支付、个人中心模块，保留其原有包路径 -->
         <activity
             android:name="com.edu.sicnu.cs.stu.niuwenya.studentc.order.OrderListActivity"
